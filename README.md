@@ -1,6 +1,13 @@
 # Klasifikasi Isyarat Tangan BISINDO (MediaPipe + KNN)
 
-Proyek UAS Kecerdasan Buatan (pengembangan dari proyek mata kuliah Pengenalan Pola) untuk klasifikasi 11 huruf abjad statis BISINDO (**A, B, C, D, E, F, G, H, I, K, L**) berbasis koordinat sendi tangan menggunakan **MediaPipe Hands** dan **K-Nearest Neighbors (KNN)**. Huruf **J** tidak disertakan karena merupakan isyarat dinamis (memerlukan gerakan).
+Proyek UAS Kecerdasan Buatan (pengembangan dari proyek mata kuliah Pengenalan Pola) untuk klasifikasi 11 huruf abjad statis BISINDO (**A, B, C, D, E, F, G, H, I, K, L**) berbasis koordinat sendi tangan menggunakan **MediaPipe Hands** dan **K-Nearest Neighbors (KNN)** dengan pembanding **SVM** dan **Random Forest**. Huruf **J** tidak disertakan karena merupakan isyarat dinamis (memerlukan gerakan).
+
+**Anggota Kelompok:**
+- Anggun Cahaya Adinda
+- Asyajj Abdul Qais
+- M. Zacky Pratama
+- Mutia Putri Elvira
+- Nazhiva Syauqi Ayera
 
 Sistem ini dirancang agar ringan dan bisa dijalankan langsung di laptop biasa tanpa GPU.
 
@@ -35,14 +42,22 @@ Sistem ini dirancang agar ringan dan bisa dijalankan langsung di laptop biasa ta
 
 ```text
 pepol-bisindo/
+  bisindo_app/              # Prototipe web Streamlit (KNN, SVM, Random Forest)
+    app.py                  # Antarmuka web (upload foto & kamera)
+    engine.py               # Pipeline StandardScaler + KNN/SVM/Random Forest
+    features.py             # Modul ekstraksi fitur 128 dimensi
+    landmarks.csv           # 554 sampel x 128 fitur + label
+    requirements.txt
+    .streamlit/config.toml  # Tema terang futuristik
   dataset/                  # Foto .jpg per kelas A..L (lokal, tidak di-upload)
   output/
-    landmarks.csv           # 423 sampel x 128 fitur + label
+    landmarks.csv           # 554 sampel x 128 fitur + label
     cv_results.csv          # Hasil perbandingan K = 1..15 dari GridSearchCV
     confusion_matrix.csv    # Matriks kebingungan 11x11
     confusion_matrix.png    # Heatmap confusion matrix
     knn_bisindo.joblib      # Model KNN final siap demo
     realtime_log.csv        # Log hasil prediksi per frame saat demo (otomatis dibuat)
+  Notebook_UAS_KB_BISINDO.ipynb  # Notebook Google Colab (EDA, preprocessing, KNN vs SVM vs RF, risiko)
   features.py               # Modul ekstraksi fitur 128 dimensi
   capture_dataset.py        # Pengambilan dataset langsung dari webcam
   extract_landmarks.py      # Ekstraksi & filter foto dataset menjadi CSV
@@ -76,6 +91,10 @@ python train_knn.py
 
 # 4. Jalankan demo real-time lewat webcam (tekan q untuk keluar; log ke output/realtime_log.csv)
 python realtime_demo.py
+
+# 5. Jalankan prototipe web Streamlit (unggah foto / kamera)
+pip install -r bisindo_app/requirements.txt
+streamlit run bisindo_app/app.py
 ```
 
 ## Catatan
