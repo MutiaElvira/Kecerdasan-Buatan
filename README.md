@@ -1,6 +1,6 @@
 # Klasifikasi Isyarat Tangan BISINDO (MediaPipe + KNN)
 
-Proyek klasifikasi 11 huruf abjad statis BISINDO (**A, B, C, D, E, F, G, H, I, K, L**) berbasis koordinat sendi tangan menggunakan **MediaPipe Hands** dan **K-Nearest Neighbors (KNN)**. Huruf **J** tidak disertakan karena merupakan isyarat dinamis (memerlukan gerakan).
+Proyek UAS Kecerdasan Buatan (pengembangan dari proyek mata kuliah Pengenalan Pola) untuk klasifikasi 11 huruf abjad statis BISINDO (**A, B, C, D, E, F, G, H, I, K, L**) berbasis koordinat sendi tangan menggunakan **MediaPipe Hands** dan **K-Nearest Neighbors (KNN)**. Huruf **J** tidak disertakan karena merupakan isyarat dinamis (memerlukan gerakan).
 
 Sistem ini dirancang agar ringan dan bisa dijalankan langsung di laptop biasa tanpa GPU.
 
@@ -21,14 +21,13 @@ Sistem ini dirancang agar ringan dan bisa dijalankan langsung di laptop biasa ta
    - `f126..f127`: selisih posisi kedua pergelangan `(dx, dy)` dibagi skala rata-rata (diisi `0` untuk satu tangan).
 4. **Klasifikasi:** `StandardScaler` + `KNeighborsClassifier`, dengan tuning `GridSearchCV` (5-fold `StratifiedKFold`) pada 80% data latih.
 
-## Hasil Eksperimen
+## Hasil Eksperimen (Dataset Diperbarui: 554 Sampel)
 
-- **Dataset awal:** 1.368 foto `.jpg` (dikumpulkan mandiri oleh 8 partisipan).
-- **Penyaringan kualitas deteksi:** 423 sampel bersih lolos ke `output/landmarks.csv` (639 foto gagal deteksi karena tangan terpotong/terlalu dekat, 306 foto jumlah tangannya tidak sesuai aturan kelas).
-- **Split data:** 80% latih (338 sampel) / 20% uji (85 sampel) secara stratified (`random_state=42`).
-- **Parameter terbaik (`GridSearchCV`):** `K = 1`, metrik `euclidean`, bobot `uniform`.
-- **Akurasi Cross-Validation (5-fold):** `94,98%` (`0.9498`)
-- **Akurasi Data Uji:** `94,12%` (`0.9412`) | **Macro Avg F1-Score:** `0.8629`
+- **Dataset gabungan (`dataset_filter/`):** 423 sampel bersih awal (dari 1.368 foto awal) + tambahan foto baru kelas dua tangan (`A, B, D, F, G, H, K`) = **554 sampel bersih** lolos ke `output/landmarks.csv` (`A: 45, B: 30, C: 95, D: 36, E: 59, F: 27, G: 22, H: 36, I: 77, K: 31, L: 96`).
+- **Split data:** 80% latih (443 sampel) / 20% uji (111 sampel) secara stratified (`random_state=42`).
+- **Parameter terbaik (`GridSearchCV`):** `K = 1`, metrik `manhattan`, bobot `uniform`.
+- **Akurasi Cross-Validation (5-fold):** `95,94%` (`0.9594`)
+- **Akurasi Data Uji:** `93,69%` (`0.9369`, 104/111 benar) | **Macro Avg F1-Score:** `0.9218` (naik dari `0.8629` pada dataset 423 sampel) | **Weighted F1-Score:** `0.9394`
 
 ![Confusion Matrix BISINDO](output/confusion_matrix.png)
 
@@ -48,7 +47,7 @@ pepol-bisindo/
   capture_dataset.py        # Pengambilan dataset langsung dari webcam
   extract_landmarks.py      # Ekstraksi & filter foto dataset menjadi CSV
   train_knn.py              # Pelatihan, tuning KNN, dan evaluasi
-  generate_excel.py         # Generator lembar hitung manual Excel (opsional)
+  generate_excel.py         # Generator lembar hitung manual Excel (11 sheet)
   realtime_demo.py          # Demo klasifikasi webcam real-time
   requirements.txt
 ```
@@ -66,8 +65,8 @@ pip install -r requirements.txt
 Urutan pemakaian:
 
 ```powershell
-# 1. Ambil foto dataset lewat webcam (SPASI = simpan, a = auto timer 3 detik, q = keluar)
-python capture_dataset.py --label A --target 180 --interval 3.0
+# 1. Ambil foto dataset lewat webcam (opsional simpan ke folder terpisah via --output-dir)
+python capture_dataset.py --output-dir dataset_tambahan --label A --target 10
 
 # 2. Ekstrak landmark dan filter jumlah tangan ke output/landmarks.csv
 python extract_landmarks.py
@@ -82,4 +81,4 @@ python realtime_demo.py
 ## Catatan
 
 - Tampilan webcam di `capture_dataset.py` dan `realtime_demo.py` tidak di-flip agar orientasi kiri-kanan tetap konsisten antara foto latih dan demo langsung.
-- Setelah penyaringan ketat, jumlah sampel bersih kelas dua tangan (`A, B, F, K`) masih lebih sedikit dibanding kelas satu tangan, sehingga akurasi kelas tersebut masih bisa ditingkatkan dengan menambah foto yang pergelangan tangannya terlihat utuh.
+- Penambahan sampel kelas dua tangan (`A, B, D, F, G, H, K`) meningkatkan keseimbangan data dan menaikkan Macro Avg F1-Score uji dari `0.8629` menjadi `0.9218`.
